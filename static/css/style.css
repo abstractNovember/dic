@@ -1,0 +1,113 @@
+
+            body {
+                font-family: sans-serif;
+                margin: 0;
+                padding: 0;
+                background-color: #121212;
+                color: #e0e0e0;
+            }
+            #chat-container {
+                width: 40%;
+                max-width: 800px;
+                margin: 30px auto;
+                border: 1px solid #333;
+                border-radius: 5px;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                height: 80vh;
+                background-color: #1e1e1e;
+            }
+            h1 {
+                text-align: center;
+                padding: 15px;
+                margin: 0;
+                background-color: #1e1e1e;
+                border-bottom: 1px solid #333;
+            }
+            #messages {
+                flex-grow: 1;
+                padding: 20px;
+                overflow-y: auto;
+                border-bottom: 1px solid #333;
+            }
+            .message {
+                margin-bottom: 15px;
+            }
+            .user-message {
+                text-align: right;
+            }
+            .bot-message {
+                text-align: left;
+            }
+            .message p {
+                display: inline-block;
+                padding: 10px 15px;
+                border-radius: 20px;
+                margin: 0;
+            }
+            .user-message p {
+                background-color: #007bff;
+                color: white;
+            }
+            .bot-message p {
+                background-color: #333;
+                color: #e0e0e0;
+            }
+            #input-area {
+                display: flex;
+                padding: 10px;
+                background-color: #1e1e1e;
+            }
+            #messageText {
+                flex-grow: 1;
+                border: 1px solid #333;
+                border-radius: 20px;
+                padding: 10px 15px;
+                font-size: 1em;
+                resize: none;
+                background-color: #333;
+                color: #e0e0e0;
+            }
+            button {
+                background-color: #007bff;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 20px;
+                margin-left: 10px;
+                cursor: pointer;
+            }
+            button:hover {
+                background-color: #0056b3;
+            }
+            .loader {
+  text-align: center;
+}
+
+.loader span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: #3498db;
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.loader .dot1 {
+  animation-delay: -0.32s;
+}
+
+.loader .dot2 {
+  animation-delay: -0.16s;
+}
+
+@keyframes bounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1.0);
+  }
+}
+        

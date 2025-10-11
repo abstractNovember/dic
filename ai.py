@@ -1,0 +1,50 @@
+import base64
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+client = OpenAI()
+
+def encode_image(image_path):
+    with open(image_path, "rb") as image_file:
+        return base64.b64encode(image_file.read()).decode("utf-8")
+    
+
+def get_response_text(text):
+    response = client.responses.create(
+        model="gpt-5",
+        reasoning={"effort": "minimal"},
+        instructions="Переклади українськю",
+        input=text
+    )
+
+    return response.output_text
+
+
+def get_response_img(img_path):
+    base64_img = encode_image(img_path)
+
+    response = client.responses.create(
+        model="gpt-5",
+        reasoning={"effort": "minimal"},
+        input=[
+        {
+            "role": "user",
+            "content": [
+                { "type": "input_text", "text": "Переклади українською. Поверни оригінал і переклад"},
+                {
+                    "type": "input_image",
+                    "image_url": f"data:image/jpeg;base64,{base64_img}",
+                    "detail": "low"
+                },
+            ],
+        }
+        ],
+    )
+
+    return response.output_text
+
+
+
