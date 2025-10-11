@@ -42,4 +42,5 @@ async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFi
     else:
         return {"error": "No prompt or image provided"}
 
+    print(response)
     return response

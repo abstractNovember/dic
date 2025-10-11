@@ -45,7 +45,7 @@
                     })
                     .then(response => response.json())
                     .then(data => {
-                        botMessageDiv.innerHTML = '<p>' + data + '</p>';
+                        botMessageDiv.innerHTML = '<p>' + data.replace(/\n/g, '<br>') + '</p>';
                         messages.scrollTop = messages.scrollHeight;
                     });
                 }

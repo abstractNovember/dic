@@ -1,6 +1,6 @@
 
             body {
-                font-family: sans-serif;
+                font-family: "Source Code Pro", monospace;
                 margin: 0;
                 padding: 0;
                 background-color: #121212;
@@ -47,7 +47,7 @@
                 margin: 0;
             }
             .user-message p {
-                background-color: #007bff;
+                background-color: #9d00ff;
                 color: white;
             }
             .bot-message p {

@@ -14,9 +14,10 @@ def encode_image(image_path):
 
 def get_response_text(text):
     response = client.responses.create(
-        model="gpt-5",
+        model="gpt-5-nano",
         reasoning={"effort": "minimal"},
         instructions="Переклади українськю",
+        text={"verbosity": "low"},
         input=text
     )
 
@@ -27,13 +28,14 @@ def get_response_img(img_path):
     base64_img = encode_image(img_path)
 
     response = client.responses.create(
-        model="gpt-5",
+        model="gpt-5-nano",
         reasoning={"effort": "minimal"},
+        text={"verbosity": "low"},
         input=[
         {
             "role": "user",
             "content": [
-                { "type": "input_text", "text": "Переклади українською. Поверни оригінал і переклад"},
+                { "type": "input_text", "text": "Переклади українською. Поверни оригінал, переклад і пояснення, якщо потрібно"},
                 {
                     "type": "input_image",
                     "image_url": f"data:image/jpeg;base64,{base64_img}",
