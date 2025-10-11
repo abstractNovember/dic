@@ -1,5 +1,4 @@
-
-            var messages = document.getElementById('messages');
+var messages = document.getElementById('messages');
             var messageText = document.getElementById('messageText');
             var inputPreview = document.getElementById('input-preview');
             var pastedImage = null;
@@ -35,7 +34,8 @@
                 const sendRequest = () => {
                     var botMessageDiv = document.createElement('div');
                     botMessageDiv.className = 'message bot-message';
-                    botMessageDiv.innerHTML = '<div class="loader"><span class="dot1"></span><span class="dot2"></span><span class="dot3"></span></div>';
+                    // We'll add a paragraph tag that we can stream content into
+                    botMessageDiv.innerHTML = '<p></p>';
                     messages.appendChild(botMessageDiv);
                     messages.scrollTop = messages.scrollHeight;
 
@@ -43,10 +43,37 @@
                         method: 'POST',
                         body: formData
                     })
-                    .then(response => response.json())
-                    .then(data => {
-                        botMessageDiv.innerHTML = '<p>' + data.replace(/\n/g, '<br>') + '</p>';
-                        messages.scrollTop = messages.scrollHeight;
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        // Always handle the response as a stream
+                        const reader = response.body.getReader();
+                        const decoder = new TextDecoder();
+                        let p_element = botMessageDiv.querySelector('p');
+                        p_element.innerText = ''; // Clear any initial content
+
+                        function read() {
+                            reader.read().then(({ done, value }) => {
+                                if (done) {
+                                    messages.scrollTop = messages.scrollHeight;
+                                    return;
+                                }
+                                const chunk = decoder.decode(value, { stream: true });
+                                // Replace newlines with <br> for proper rendering in HTML
+                                p_element.innerHTML += chunk.replace(/\n/g, '<br>');
+                                messages.scrollTop = messages.scrollHeight;
+                                read(); // Read the next chunk
+                            });
+                        }
+                        read();
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        let p_element = botMessageDiv.querySelector('p');
+                        if(p_element) {
+                            p_element.innerText = 'An error occurred while fetching the translation.';
+                        }
                     });
                 }
 
@@ -85,4 +112,3 @@
                     sendMessage();
                 }
             });
-        

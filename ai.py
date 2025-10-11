@@ -2,6 +2,7 @@ import base64
 
 from dotenv import load_dotenv
 from openai import OpenAI
+from openai.types.responses import ResponseTextDeltaEvent
 
 load_dotenv()
 
@@ -13,21 +14,30 @@ def encode_image(image_path):
     
 
 def get_response_text(text):
-    response = client.responses.create(
+    stream = client.responses.create(
         model="gpt-5-nano",
         reasoning={"effort": "minimal"},
         instructions="Переклади українськю",
         text={"verbosity": "low"},
-        input=text
+        input=[
+            {
+                "role": "user",
+                "content": text,
+            }
+        ],
+        stream=True
     )
 
-    return response.output_text
+    for chunk in stream:
+        if isinstance(chunk, ResponseTextDeltaEvent):
+            if chunk.delta:
+                yield chunk.delta
 
 
 def get_response_img(img_path):
     base64_img = encode_image(img_path)
 
-    response = client.responses.create(
+    stream = client.responses.create(
         model="gpt-5-nano",
         reasoning={"effort": "minimal"},
         text={"verbosity": "low"},
@@ -44,9 +54,10 @@ def get_response_img(img_path):
             ],
         }
         ],
+        stream=True
     )
 
-    return response.output_text
-
-
-
+    for chunk in stream:
+        if isinstance(chunk, ResponseTextDeltaEvent):
+            if chunk.delta:
+                yield chunk.delta
