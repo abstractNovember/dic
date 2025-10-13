@@ -53,7 +53,7 @@ function sendMessage() {
         })
         .then(data => {
             let p_element = botMessageDiv.querySelector('p');
-            p_element.innerHTML = data.response_text.replace(/\n/g, '<br>');
+            p_element.innerHTML = `<b>${data.eng_text}</b><br>${data.ukr_text}<br><i>${data.comment}</i>`;
             
             var tokenUsageP = document.createElement('p');
             tokenUsageP.className = 'token-usage';
@@ -121,7 +121,7 @@ function loadHistory() {
             data.forEach(item => {
                 var div = document.createElement('div');
                 div.className = 'history-item';
-                div.innerHTML = `<p><b>${item.request_type}:</b> ${item.prompt}</p><p>${item.response}</p>`;
+                div.innerHTML = `<p><b>${item.eng_text}</b></p><hr><p>${item.ukr_text}</p>`;
                 historyList.appendChild(div);
             });
         });

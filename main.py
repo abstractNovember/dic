@@ -37,12 +37,12 @@ async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFi
             buffer.write(await image.read())
 
         try:
-            response_text, input_tokens, output_tokens = get_response_img(file_path)
+            eng_text, ukr_text, comment, input_tokens, output_tokens = get_response_img(file_path)
         finally:
             os.remove(file_path)
         
         # Save translation
-        translation = database.Translation(prompt="Image", response=response_text, request_type=database.RequestType.IMAGE)
+        translation = database.Translation(eng_text=eng_text, ukr_text=ukr_text, comment=comment)
         db.add(translation)
 
         # Update token usage
@@ -54,12 +54,12 @@ async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFi
         token_usage.output_tokens += output_tokens
         db.commit()
 
-        return JSONResponse(content={"response_text": response_text, "input_tokens": input_tokens, "output_tokens": output_tokens})
+        return JSONResponse(content={"eng_text": eng_text, "ukr_text": ukr_text, "comment": comment, "input_tokens": input_tokens, "output_tokens": output_tokens})
     elif prompt:
-        response_text, input_tokens, output_tokens = get_response_text(prompt)
+        eng_text, ukr_text, comment, input_tokens, output_tokens = get_response_text(prompt)
 
         # Save translation
-        translation = database.Translation(prompt=prompt, response=response_text, request_type=database.RequestType.TEXT)
+        translation = database.Translation(eng_text=eng_text, ukr_text=ukr_text, comment=comment)
         db.add(translation)
 
         # Update token usage
@@ -71,7 +71,7 @@ async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFi
         token_usage.output_tokens += output_tokens
         db.commit()
 
-        return JSONResponse(content={"response_text": response_text, "input_tokens": input_tokens, "output_tokens": output_tokens})
+        return JSONResponse(content={"eng_text": eng_text, "ukr_text": ukr_text, "comment": comment, "input_tokens": input_tokens, "output_tokens": output_tokens})
     else:
         return {"error": "No prompt or image provided"}
 

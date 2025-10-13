@@ -10,17 +10,15 @@ engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
-class RequestType(enum.Enum):
-    TEXT = "text"
-    IMAGE = "image"
+
 
 class Translation(Base):
     __tablename__ = "translations"
 
     id = Column(Integer, primary_key=True, index=True)
-    prompt = Column(Text, nullable=True)
-    response = Column(Text, nullable=False)
-    request_type = Column(Enum(RequestType), nullable=False)
+    eng_text = Column(Text, nullable=False)
+    ukr_text = Column(Text, nullable=False)
+    comment = Column(Text, nullable=True)
     timestamp = Column(Date, default=date.today)
 
 class TokenUsage(Base):
