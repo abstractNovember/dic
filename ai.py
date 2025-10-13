@@ -53,5 +53,4 @@ def get_response_img(img_path):
         ],
         stream=False
     )
-
     return response.output_text, response.usage.input_tokens, response.usage.output_tokens

@@ -67,7 +67,7 @@ function sendMessage() {
 
             var costP = document.createElement('p');
             costP.className = 'token-usage';
-            costP.innerHTML = `Cost: ${totalCostUAH.toFixed(6)} UAH`;
+            costP.innerHTML = `Cost: ${totalCostUAH.toFixed(3)} UAH`;
             botMessageDiv.appendChild(costP);
             
             messages.scrollTop = messages.scrollHeight;
@@ -131,7 +131,12 @@ function loadTokenUsage() {
     fetch('/token-usage/today')
         .then(response => response.json())
         .then(data => {
-            tokenUsageStats.innerHTML = `<p>Input: ${data.input_tokens}</p><p>Output: ${data.output_tokens}</p>`;
+            const inputCost = (data.input_tokens / 1000000) * 0.25;
+            const outputCost = (data.output_tokens / 1000000) * 2.00;
+            const totalCostUSD = inputCost + outputCost;
+            const totalCostUAH = totalCostUSD * 41;
+
+            tokenUsageStats.innerHTML = `<p>Input: ${data.input_tokens}</p><p>Output: ${data.output_tokens}</p><p>Cost: ${totalCostUAH.toFixed(3)} UAH</p>`;
         });
 }
 
