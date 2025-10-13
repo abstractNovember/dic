@@ -1,14 +1,19 @@
 import os
 from typing import Optional
 
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, UploadFile, Depends
 from fastapi.responses import HTMLResponse, JSONResponse
+from sqlalchemy.orm import Session
+from datetime import date
 
 from ai import get_response_text, get_response_img
+import database
 
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+
+database.create_db_and_tables()
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
@@ -24,7 +29,7 @@ async def read_root():
 
 
 @app.post("/translate")
-async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFile] = File(None)):
+async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFile] = File(None), db: Session = Depends(database.get_db)):
     if image and image.filename:
         # Save the uploaded file temporarily
         file_path = f"uploads/{image.filename}"
@@ -36,9 +41,48 @@ async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFi
         finally:
             os.remove(file_path)
         
+        # Save translation
+        translation = database.Translation(prompt="Image", response=response_text, request_type=database.RequestType.IMAGE)
+        db.add(translation)
+
+        # Update token usage
+        token_usage = db.query(database.TokenUsage).filter(database.TokenUsage.date == date.today()).first()
+        if not token_usage:
+            token_usage = database.TokenUsage(input_tokens=0, output_tokens=0)
+            db.add(token_usage)
+        token_usage.input_tokens += input_tokens
+        token_usage.output_tokens += output_tokens
+        db.commit()
+
         return JSONResponse(content={"response_text": response_text, "input_tokens": input_tokens, "output_tokens": output_tokens})
     elif prompt:
         response_text, input_tokens, output_tokens = get_response_text(prompt)
+
+        # Save translation
+        translation = database.Translation(prompt=prompt, response=response_text, request_type=database.RequestType.TEXT)
+        db.add(translation)
+
+        # Update token usage
+        token_usage = db.query(database.TokenUsage).filter(database.TokenUsage.date == date.today()).first()
+        if not token_usage:
+            token_usage = database.TokenUsage(input_tokens=0, output_tokens=0)
+            db.add(token_usage)
+        token_usage.input_tokens += input_tokens
+        token_usage.output_tokens += output_tokens
+        db.commit()
+
         return JSONResponse(content={"response_text": response_text, "input_tokens": input_tokens, "output_tokens": output_tokens})
     else:
         return {"error": "No prompt or image provided"}
+
+@app.get("/translations")
+async def get_translations(db: Session = Depends(database.get_db)):
+    translations = db.query(database.Translation).order_by(database.Translation.id.desc()).all()
+    return translations
+
+@app.get("/token-usage/today")
+async def get_today_token_usage(db: Session = Depends(database.get_db)):
+    token_usage = db.query(database.TokenUsage).filter(database.TokenUsage.date == date.today()).first()
+    if not token_usage:
+        return {"input_tokens": 0, "output_tokens": 0}
+    return token_usage
