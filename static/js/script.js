@@ -47,26 +47,28 @@ var messages = document.getElementById('messages');
                         if (!response.ok) {
                             throw new Error('Network response was not ok');
                         }
-                        // Always handle the response as a stream
-                        const reader = response.body.getReader();
-                        const decoder = new TextDecoder();
+                        return response.json();
+                    })
+                    .then(data => {
                         let p_element = botMessageDiv.querySelector('p');
-                        p_element.innerText = ''; // Clear any initial content
+                        p_element.innerHTML = data.response_text.replace(/\n/g, '<br>');
+                        
+                        var tokenUsageP = document.createElement('p');
+                        tokenUsageP.className = 'token-usage';
+                        tokenUsageP.innerHTML = `Input tokens: ${data.input_tokens} | Output tokens: ${data.output_tokens}`;
+                        botMessageDiv.appendChild(tokenUsageP);
 
-                        function read() {
-                            reader.read().then(({ done, value }) => {
-                                if (done) {
-                                    messages.scrollTop = messages.scrollHeight;
-                                    return;
-                                }
-                                const chunk = decoder.decode(value, { stream: true });
-                                // Replace newlines with <br> for proper rendering in HTML
-                                p_element.innerHTML += chunk.replace(/\n/g, '<br>');
-                                messages.scrollTop = messages.scrollHeight;
-                                read(); // Read the next chunk
-                            });
-                        }
-                        read();
+                        const inputCost = (data.input_tokens / 1000000) * 0.25;
+                        const outputCost = (data.output_tokens / 1000000) * 2.00;
+                        const totalCostUSD = inputCost + outputCost;
+                        const totalCostUAH = totalCostUSD * 41;
+
+                        var costP = document.createElement('p');
+                        costP.className = 'token-usage';
+                        costP.innerHTML = `Cost: ${totalCostUAH.toFixed(6)} UAH`;
+                        botMessageDiv.appendChild(costP);
+                        
+                        messages.scrollTop = messages.scrollHeight;
                     })
                     .catch(error => {
                         console.error('Error:', error);

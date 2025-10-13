@@ -1,10 +1,8 @@
 import os
-import shutil
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, UploadFile
-from fastapi.responses import HTMLResponse, StreamingResponse
-from starlette.background import BackgroundTask
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from ai import get_response_text, get_response_img
 
@@ -18,9 +16,6 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 if not os.path.exists("uploads"):
     os.makedirs("uploads")
 
-def cleanup_file(path: str):
-    os.remove(path)
-
 
 @app.get("/")
 async def read_root():
@@ -30,19 +25,20 @@ async def read_root():
 
 @app.post("/translate")
 async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFile] = File(None)):
-    if image:
+    if image and image.filename:
         # Save the uploaded file temporarily
         file_path = f"uploads/{image.filename}"
         with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(image.file, buffer)
+            buffer.write(await image.read())
 
-        cleanup_task = BackgroundTask(cleanup_file, path=file_path)
-        return StreamingResponse(
-            get_response_img(file_path), 
-            media_type="text/plain", 
-            background=cleanup_task
-        )
+        try:
+            response_text, input_tokens, output_tokens = get_response_img(file_path)
+        finally:
+            os.remove(file_path)
+        
+        return JSONResponse(content={"response_text": response_text, "input_tokens": input_tokens, "output_tokens": output_tokens})
     elif prompt:
-        return StreamingResponse(get_response_text(prompt), media_type="text/plain")
+        response_text, input_tokens, output_tokens = get_response_text(prompt)
+        return JSONResponse(content={"response_text": response_text, "input_tokens": input_tokens, "output_tokens": output_tokens})
     else:
         return {"error": "No prompt or image provided"}
