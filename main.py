@@ -77,7 +77,7 @@ async def translate(prompt: Optional[str] = Form(None), image: Optional[UploadFi
 
 @app.get("/translations")
 async def get_translations(db: Session = Depends(database.get_db)):
-    translations = db.query(database.Translation).order_by(database.Translation.id.desc()).all()
+    translations = db.query(database.Translation).order_by(database.Translation.id.desc()).limit(50).all()
     return translations
 
 @app.get("/token-usage/today")

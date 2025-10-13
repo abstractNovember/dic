@@ -7,7 +7,7 @@ from openai import OpenAI
 class ModelResponse(BaseModel):
     eng_text: str = Field(description='Текст із запиту користувача')
     ukr_text: str = Field(description='Переклад тексту українською.')
-    comment: str = Field(description='Можливі варіанти чи нюанси перекладу, якщо такі є. Якщо немає, залиш пустим')
+    explanation: str = Field(description='Якщо переклади дійсно вимагає додаткового пояснення чи важливих альтернативних варіантів')
 
 load_dotenv()
 
@@ -23,7 +23,7 @@ def get_response_text(text):
     response = client.responses.parse(
         model="gpt-5-mini",
         reasoning={"effort": "minimal"},
-        instructions="Переклади українськю",
+        instructions="Переклади українською. Якщо переклади вимагає пояснень, додай",
         text={"verbosity": "low"},
         input=[
             {
@@ -36,7 +36,7 @@ def get_response_text(text):
     )
 
     event = response.output_parsed
-    return event.eng_text, event.ukr_text, event.comment, response.usage.input_tokens, response.usage.output_tokens
+    return event.eng_text, event.ukr_text, event.explanation, response.usage.input_tokens, response.usage.output_tokens
 
 
 def get_response_img(img_path):
@@ -44,13 +44,13 @@ def get_response_img(img_path):
 
     response = client.responses.parse(
         model="gpt-5-mini",
-        reasoning={"effort": "minimal"},
+        reasoning={"effort": "low"},
         text={"verbosity": "low"},
         input=[
             {
                 "role": "user",
                 "content": [
-                    {"type": "input_text", "text": "Переклади українською. Поверни оригінал, переклад і пояснення, якщо потрібно"},
+                    {"type": "input_text", "text": "Переклади українською. Якщо переклади вимагає пояснень, додай"},
                     {
                         "type": "input_image",
                         "image_url": f"data:image/jpeg;base64,{base64_img}",
@@ -64,4 +64,4 @@ def get_response_img(img_path):
     )
 
     event = response.output_parsed
-    return event.eng_text, event.ukr_text, event.comment, response.usage.input_tokens, response.usage.output_tokens
+    return event.eng_text, event.ukr_text, event.explanation, response.usage.input_tokens, response.usage.output_tokens

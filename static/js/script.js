@@ -53,7 +53,7 @@ function sendMessage() {
         })
         .then(data => {
             let p_element = botMessageDiv.querySelector('p');
-            p_element.innerHTML = `<b>${data.eng_text}</b><br>${data.ukr_text}<br><i>${data.comment}</i>`;
+            p_element.innerHTML = `<span class="response-part">${data.eng_text}</span><span class="response-part"><b>${data.ukr_text}</b></span><span class="response-part"><i>${data.comment}</i></span>`;
             
             var tokenUsageP = document.createElement('p');
             tokenUsageP.className = 'token-usage';
@@ -67,7 +67,7 @@ function sendMessage() {
 
             var costP = document.createElement('p');
             costP.className = 'token-usage';
-            costP.innerHTML = `Cost: ${totalCostUAH.toFixed(3)} UAH`;
+            costP.innerHTML = `Cost: ${totalCostUAH.toFixed(2)} UAH`;
             botMessageDiv.appendChild(costP);
             
             messages.scrollTop = messages.scrollHeight;
@@ -121,7 +121,7 @@ function loadHistory() {
             data.forEach(item => {
                 var div = document.createElement('div');
                 div.className = 'history-item';
-                div.innerHTML = `<p><b>${item.eng_text}</b></p><hr><p>${item.ukr_text}</p>`;
+                div.innerHTML = `<p class="eng-text">${item.eng_text}</p><p class="ukr-text">${item.ukr_text}</p>`;
                 historyList.appendChild(div);
             });
         });
@@ -136,7 +136,7 @@ function loadTokenUsage() {
             const totalCostUSD = inputCost + outputCost;
             const totalCostUAH = totalCostUSD * 41;
 
-            tokenUsageStats.innerHTML = `<p>Input: ${data.input_tokens}</p><p>Output: ${data.output_tokens}</p><p>Cost: ${totalCostUAH.toFixed(3)} UAH</p>`;
+            tokenUsageStats.innerHTML = `<p>Input: ${data.input_tokens}</p><p>Output: ${data.output_tokens}</p><p>Cost: ${totalCostUAH.toFixed(2)} UAH</p>`;
         });
 }
 

@@ -9,12 +9,30 @@ body {
                 display: flex;
                 height: 100vh;
             }
+            #history-container, #token-usage-container, #messages {
+                overflow-y: auto;
+                scrollbar-width: thin;
+                scrollbar-color: #9d00ff #1e1e1e;
+            }
+            #history-container::-webkit-scrollbar, #token-usage-container::-webkit-scrollbar, #messages::-webkit-scrollbar {
+                width: 8px;
+            }
+            #history-container::-webkit-scrollbar-track, #token-usage-container::-webkit-scrollbar-track, #messages::-webkit-scrollbar-track {
+                background: #1e1e1e;
+            }
+            #history-container::-webkit-scrollbar-thumb, #token-usage-container::-webkit-scrollbar-thumb, #messages::-webkit-scrollbar-thumb {
+                background-color: #9d00ff;
+                border-radius: 10px;
+                border: 2px solid #1e1e1e;
+            }
+            #history-container::-webkit-scrollbar-thumb:hover, #token-usage-container::-webkit-scrollbar-thumb:hover, #messages::-webkit-scrollbar-thumb:hover {
+                background-color: #0056b3;
+            }
             #history-container, #token-usage-container {
                 width: 20%;
                 padding: 20px;
                 background-color: #1e1e1e;
                 border-right: 1px solid #333;
-                overflow-y: auto;
             }
             #token-usage-container {
                 border-left: 1px solid #333;
@@ -39,7 +57,6 @@ body {
             #messages {
                 flex-grow: 1;
                 padding: 20px;
-                overflow-y: auto;
                 border-bottom: 1px solid #333;
             }
             .message {
@@ -56,6 +73,8 @@ body {
                 padding: 10px 15px;
                 border-radius: 20px;
                 margin: 0;
+                max-width: 75%;
+                overflow-wrap: break-word;
             }
             .user-message p {
                 background-color: #9d00ff;
@@ -65,6 +84,15 @@ body {
                 background-color: #333;
                 color: #e0e0e0;
             }
+
+            .bot-message p .response-part {
+                display: block;
+            }
+
+            .bot-message p .response-part:not(:last-child) {
+                margin-bottom: 12px;
+            }
+
             .bot-message .token-usage {
                 margin-top: 10px;
                 font-size: 0.8em;
@@ -98,13 +126,25 @@ body {
                 background-color: #0056b3;
             }
             .history-item {
-                margin-bottom: 15px;
+                margin-bottom: 10px;
                 padding: 10px;
-                background-color: #333;
-                border-radius: 5px;
+                border-bottom: 1px solid #444;
+                transition: background-color 0.3s;
+            }
+            .history-item:hover {
+                background-color: #2a2a2a;
             }
             .history-item p {
                 margin: 0;
+            }
+            .history-item .eng-text {
+                border-radius: 5px;
+                margin-bottom: 9px;
+            }
+            .history-item .ukr-text {
+                font-size: 14px;
+                margin-top: 5px;
+                margin-bottom: 10px;
             }
             .loader {
   text-align: center;
