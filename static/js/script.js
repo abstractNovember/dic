@@ -150,4 +150,24 @@ messageText.addEventListener('keypress', function(event) {
 window.onload = function() {
     loadHistory();
     loadTokenUsage();
+
+    var toggleHistoryBtn = document.getElementById('toggle-history-btn');
+    var showHistoryBtn = document.getElementById('show-history-btn');
+    var historyContainer = document.getElementById('history-container');
+    var chatContainer = document.getElementById('chat-container');
+    var tokenUsageContainer = document.getElementById('token-usage-container');
+
+    toggleHistoryBtn.addEventListener('click', function() {
+        historyContainer.classList.add('hidden');
+        showHistoryBtn.style.display = 'block';
+        chatContainer.style.width = '60%';
+        tokenUsageContainer.style.width = '40%';
+    });
+
+    showHistoryBtn.addEventListener('click', function() {
+        historyContainer.classList.remove('hidden');
+        showHistoryBtn.style.display = 'none';
+        chatContainer.style.width = '60%';
+        tokenUsageContainer.style.width = '20%';
+    });
 };

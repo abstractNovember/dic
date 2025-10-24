@@ -23,7 +23,7 @@ def get_response_text(text):
     response = client.responses.parse(
         model="gpt-5-mini",
         reasoning={"effort": "minimal"},
-        instructions="Переклади українською. Якщо переклади вимагає пояснень, додай",
+        instructions="Ти - перекладач з англійської мови на українську. Якщо переклади вимагає пояснень, додай",
         text={"verbosity": "low"},
         input=[
             {
@@ -50,7 +50,7 @@ def get_response_img(img_path):
             {
                 "role": "user",
                 "content": [
-                    {"type": "input_text", "text": "Переклади українською. Якщо переклади вимагає пояснень, додай"},
+                    {"type": "input_text", "text": "Ти - перекладач з англійської мови на українську. Якщо переклади вимагає пояснень, додай"},
                     {
                         "type": "input_image",
                         "image_url": f"data:image/jpeg;base64,{base64_img}",

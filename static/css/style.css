@@ -33,7 +33,44 @@ body {
                 padding: 20px;
                 background-color: #1e1e1e;
                 border-right: 1px solid #333;
+                position: relative;
+                transition: width 0.3s, padding 0.3s;
             }
+
+            #toggle-history-btn {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                background: none;
+                border: none;
+                color: #9d00ff;
+                padding: 0;
+                cursor: pointer;
+                font-size: 24px;
+            }
+
+            #show-history-btn {
+                background: none;
+                border: none;
+                color: #9d00ff;
+                padding: 15px;
+                cursor: pointer;
+                font-size: 24px;
+                display: none; /* Hidden by default */
+            }
+
+            #history-container.hidden {
+                width: 0;
+                padding: 0;
+                border: none;
+            }
+
+            #history-container.hidden h2,
+            #history-container.hidden #history-list,
+            #history-container.hidden #toggle-history-btn {
+                display: none;
+            }
+
             #token-usage-container {
                 border-left: 1px solid #333;
                 border-right: none;
@@ -95,6 +132,7 @@ body {
 
             .bot-message .token-usage {
                 margin-top: 10px;
+                margin-right: 10px;
                 font-size: 0.8em;
                 color: #888;
             }
